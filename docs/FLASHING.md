@@ -86,7 +86,7 @@ adb logcat -s update_engine | grep -E 'overall progress|finished'
 It is done when `PostinstallRunnerAction` finishes with `ErrorCode::kSuccess` (about 6 minutes); then
 `adb reboot`. Delete `/data/ota_package/update.zip` afterwards.
 
-**TWRP**: **Install** → the zip → swipe, or `adb sideload <zip>` in TWRP's ADB sideload mode. TWRP has to be
+**TWRP** ([TWRP for TB322FC](https://github.com/polygraphene/android_device_lenovo_TB322FC) (polygraphene)): **Install** → the zip → swipe, or `adb sideload <zip>` in TWRP's ADB sideload mode. TWRP has to be
 *flashed* to a recovery partition on this tablet: the elden TWRP image is a boot header v4 recovery image
 without a kernel, so `fastboot boot twrp.img` fails (`Failed to load/authenticate boot image: Bad Buffer
 Size`). After such a failed `fastboot boot`, the bootloader can mark the current slot unbootable and stay in
@@ -104,6 +104,22 @@ Reboot. The first boot takes longer (data upgrade, dexopt).
   the new slot as before.
 - **Recovery**: the zip installs crDroid 16's recovery to the new slot. Flash TWRP again if you want it.
 - The screen lock can be set again; report problems.
+
+## From stock ZUXOS 1.5.10.259 (clean install, untested)
+
+The vendor side in the zip *is* stock .259 (vendor, odm, dlkm, vendor_boot, dtbo, kernel), so a .259 tablet
+should work, but only with data wiped. Not tested with this build; the same route installed LineageOS 23.2
+over stock on the test tablet.
+
+1. Unlock the bootloader. The zip is signed with AOSP test keys; Lenovo's recovery and system updater reject it.
+2. Make sure **both slots have .259 firmware** (modem, xbl, tz, …). Neither this zip nor crDroid 16 contains
+   firmware, and the install writes the *inactive* slot, which after a stock OTA may still hold older firmware.
+3. Flash [TWRP for TB322FC](https://github.com/polygraphene/android_device_lenovo_TB322FC) (polygraphene) to `recovery_a` and `recovery_b` (it cannot be `fastboot boot`ed, see above), boot into it.
+4. **Format Data** (type `yes`). Stock apps are Lenovo-signed, so stock data cannot be kept.
+5. ADB sideload the zip (use the `-gapps` zip for Google apps), reboot.
+
+Setting a screen lock on Android 17 with this vendor logs weaver/keymint errors and falls back to non-weaver
+protection (see FINDINGS.md); it has not been tested across reboots.
 
 ## Not for
 
