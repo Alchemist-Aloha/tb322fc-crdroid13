@@ -1,0 +1,66 @@
+diff --git a/arm64/Android.bp b/arm64/Android.bp
+index c800163..548367d 100644
+--- a/arm64/Android.bp
++++ b/arm64/Android.bp
+@@ -94,12 +94,7 @@ android_app_import {
+     product_specific: true,
+ }
+ 
+-cc_prebuilt_library_shared {
+-    name: "libjni_latinimegoogle",
+-    srcs: ["proprietary/product/lib64/libjni_latinimegoogle.so"],
+-    prefer: true,
+-    product_specific: true,
+-}
++// y700: dropped, crDroid LatinIME ships libjni_latinimegoogle
+ 
+ prebuilt_apex {
+     name: "com.google.android.gmssystem.prodvic",
+diff --git a/common/Android.bp b/common/Android.bp
+index f84d5a2..697af0b 100644
+--- a/common/Android.bp
++++ b/common/Android.bp
+@@ -172,13 +172,7 @@ prebuilt_etc {
+     product_specific: true,
+ }
+ 
+-prebuilt_etc {
+-    name: "gms_fsverity_cert.der",
+-    src: "proprietary/product/etc/security/fsverity/gms_fsverity_cert.der",
+-    relative_install_path: "security/fsverity",
+-    filename_from_src: true,
+-    product_specific: true,
+-}
++// y700: dropped gms_fsverity_cert.der, crDroid vendor/addons installs it
+ 
+ prebuilt_etc {
+     name: "google-hiddenapi-package-allowlist.xml",
+@@ -188,13 +182,7 @@ prebuilt_etc {
+     product_specific: true,
+ }
+ 
+-prebuilt_etc {
+-    name: "google.xml",
+-    src: "proprietary/product/etc/sysconfig/google.xml",
+-    relative_install_path: "sysconfig",
+-    filename_from_src: true,
+-    product_specific: true,
+-}
++// y700: dropped google.xml, crDroid vendor/addons installs it
+ 
+ prebuilt_etc {
+     name: "privapp-permissions-google-product.xml",
+diff --git a/common/common-vendor.mk b/common/common-vendor.mk
+index 6f4321e..75c58fb 100644
+--- a/common/common-vendor.mk
++++ b/common/common-vendor.mk
+@@ -19,9 +19,7 @@ PRODUCT_PACKAGES += \
+     default-permissions-google.xml \
+     default-permissions-mtg.xml \
+     gapps.rc \
+-    gms_fsverity_cert.der \
+     google-hiddenapi-package-allowlist.xml \
+-    google.xml \
+     privapp-permissions-google-product.xml \
+     privapp-permissions-google-system_ext.xml \
+     privapp-permissions-mtg.xml \

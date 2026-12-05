@@ -1,0 +1,7 @@
+work/
+*.img
+*.img.gz
+*.pub
+*.pem
+*.pk8
+*.key
