@@ -38,5 +38,21 @@ $AVBTOOL verify_image --image vbmeta.img --expected_chain_partition "boot:3:$key
     { echo "images do not match vbmeta: pass the stock image (INIT_BOOT=..., BOOT=...)" >&2; exit 1; }
 $AVBTOOL verify_image --image boot.img --expected_chain_partition "x:9:$key" >/dev/null
 $AVBTOOL verify_image --image recovery.img --expected_chain_partition "x:9:$key" >/dev/null
-sha256sum *.img > SHA256SUMS
+
+# System-side blobs crDroid 16 ships for this device (device/lenovo/elden/prebuilt/extras.mk)
+mkdir -p extras
+pull() { su_ "cat $1" > "extras/${2:-$(basename "$1")}"; }
+pull /system/priv-app/ZuiCamera/ZuiCamera.apk
+pull /system/priv-app/ZuiCameraAssistant/ZuiCameraAssistant.apk
+pull /system/priv-app/ZuiCameraQR/ZuiCameraQR.apk
+pull /system_ext/priv-app/daxService/daxService.apk
+pull /system_ext/bin/folio-daemon
+pull /system_ext/etc/init/folio_daemon.rc
+pull /system/etc/default-permissions/default-permissions-com.zui.camera.xml
+pull /system/etc/permissions/privapp-permissions-com.zui.camera.xml
+pull /system/etc/permissions/privapp-permissions-com.zui.camera.assistant.xml
+pull /system_ext/etc/permissions/privapp-permissions-com.dolby.daxservice.xml
+pull /product/etc/displayconfig/display_id_4630946261688083603.xml
+
+sha256sum *.img extras/* > SHA256SUMS
 echo "prebuilts OK in $PREBUILTS"

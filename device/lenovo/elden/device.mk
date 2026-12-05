@@ -20,6 +20,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/window_extensions.mk)
 # Kernel of the prebuilt boot.img (unpacked by scripts/apply.sh), for the target files.
 PRODUCT_COPY_FILES += device/lenovo/elden-prebuilt/kernel:kernel
 
+# vendor_boot is prebuilt; without this, header v4 makes the build expect it from source.
+PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false
+
 # Must match the prebuilt vendor.
 PRODUCT_SHIPPING_API_LEVEL := 35
 BOARD_SHIPPING_API_LEVEL := 202404
@@ -50,6 +53,11 @@ PRODUCT_PACKAGES += \
     Y700SettingsOverlay \
     Y700SystemUIOverlay \
     LenovoParts
+
+# Blobs from crDroid 16's system side: ZUI camera, Dolby, keyboard folio, panel config
+ifneq ($(wildcard device/lenovo/elden-prebuilt/extras/ZuiCamera.apk),)
+$(call inherit-product, device/lenovo/elden/prebuilt/extras.mk)
+endif
 
 # MindTheGapps (vendor/gapps), built in like crDroid 16 + its GApps zip.
 ifeq ($(WITH_GAPPS),true)

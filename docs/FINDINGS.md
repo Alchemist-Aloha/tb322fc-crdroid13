@@ -130,3 +130,45 @@ with data kept.
 - `LineageHardwareService` is not available (no Lineage device HAL on the vendor side).
 - Setting a lock credential logs weaver (`SPSS linkup failed`) and keymaster (`-28`) errors; the
   synthetic password falls back to non-weaver protection.
+
+## Flashable device build (prebuilt vendor side)
+
+crDroid 16 v12.12 for elden ships **stock Lenovo ZUXOS 1.5.10.259** vendor, odm, vendor_dlkm, system_dlkm,
+vendor_boot, dtbo and kernel: every one of them carries the stock fingerprint in its AVB properties. Only
+system, system_ext and product are crDroid's. The device build here does the same: `device/lenovo/elden` builds
+the system side and takes the rest as `BOARD_PREBUILT_*` images, so the OTA has the same partition list and
+vbmeta layout as crDroid's (AOSP test key, flags 3; boot, recovery, vbmeta_system chained at 3/1/2).
+
+Build-system gaps for an all-prebuilt vendor side on 17.0:
+
+| Problem | Fix |
+| --- | --- |
+| `PRODUCT_SHIPPING_VENDOR_API_LEVEL` is rejected (`ro.vendor.api_level` must not be set manually) | Drop it; `BOARD_SHIPPING_API_LEVEL` + `PRODUCT_SHIPPING_API_LEVEL` |
+| Target files want `$OUT/kernel` even with a prebuilt boot.img | Copy the kernel unpacked from the prebuilt boot.img (`apply.sh`) |
+| Header v4 makes the build expect vendor_boot from source; the prebuilt is never copied | `PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false` (boot/init_boot have this exception built in) |
+| `add_img_to_target_files`: `KeyError: 'vendor'` reading build props of a partition that exists only as an image | `patches/build_make-prebuilt-partition-props.patch` (treat as no props) |
+| `ota_from_target_files` on the zip: `couldn't resolve ro.product.device` (the partition map only works on a directory) | `--extracted_input_target_files <dir>` |
+| No `BOARD_PREBUILT_RECOVERYIMAGE` | `TARGET_NO_RECOVERY`, then add crDroid's recovery to the target files, drop `no_recovery`, regenerate vbmeta with `add_img_to_target_files -a` (`build-device.sh`) |
+| Presigned prebuilt APKs with targetSdk ≥ 30 | `preprocessed: true` (installed byte for byte, v2 signature kept) |
+
+What crDroid 16 has on its system side that a plain build lacks (found by diffing file lists and comparing
+APK certificates, `scripts/check-signatures.sh`):
+
+- Face unlock (`co.aospa.sense`, Megvii libraries): in the crDroid source, `TARGET_FACE_UNLOCK_SUPPORTED := true`
+  (must be set before `vendor/lineage/config/crdroid.mk` is inherited). The tablet has **no fingerprint sensor**
+  (none in the device tree, no driver, no HAL), so face unlock is its only biometric.
+- Contacts, Dialer, carrier config, cell broadcast: `full_base_telephony.mk` like crDroid 16.
+- Lenovo ZUI camera (+ assistant, QR), Dolby `daxService` (the vendor has DAX3), `folio-daemon` (keyboard
+  folio, `uinput-folio`), the panel's `displayconfig/display_id_*.xml`: blobs, extracted from the device.
+  `folio_daemon` sepolicy reconstructed from crDroid 16's compiled `system_ext_sepolicy.cil`, which keeps the
+  source file and line of each rule.
+- `/lenovocust` in the root (`BOARD_ROOT_EXTRA_FOLDERS`): the vendor fstab mounts the lenovocust partition
+  there; without the directory the mount fails.
+- Device props (audio offload, `debug.sf.enable_vrr_config=1`, media profiles, blur, `large_screen_opt`):
+  `configs/properties/`.
+- Build fingerprint: the stock one repeats the build ID (110 characters, longer than `PROP_VALUE_MAX`); the
+  91-character form without the repeat is used.
+
+Signature check against a crDroid 16 v12.12 + MindTheGapps install: 288 system apps keep their certificate,
+4 change (MindTheGapps overlays, no data), 15 disappear (crDroid 16 extras not in 17.0 such as AppLocker,
+QuickLook, extra fonts and clocks; the old Elden overlays, replaced by the Y700 ones).

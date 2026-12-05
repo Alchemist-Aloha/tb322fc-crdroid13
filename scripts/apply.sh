@@ -14,6 +14,12 @@ if [ -f "$PREBUILTS/SHA256SUMS" ]; then
     # The build wants $OUT/kernel for the target files; take it from the prebuilt boot.img.
     python3 "$SRC/system/tools/mkbootimg/unpack_bootimg.py" --boot_img "$d/boot.img" --out "$d/.boot" >/dev/null
     mv "$d/.boot/kernel" "$d/kernel"; rm -rf "$d/.boot"
+    # System-side blobs (ZUI camera, Dolby, folio daemon), optional
+    if [ -d "$PREBUILTS/extras" ]; then
+        mkdir -p "$d/extras"
+        for f in "$PREBUILTS"/extras/*; do ln "$f" "$d/extras/" 2>/dev/null || cp "$f" "$d/extras/"; done
+        cp "$REPO_ROOT/device/lenovo/elden/prebuilt/extras.bp" "$d/Android.bp"
+    fi
 else
     echo "no prebuilts in $PREBUILTS: run scripts/extract-prebuilts.sh first" >&2; exit 1
 fi
@@ -26,3 +32,4 @@ apply() { # <git dir> <patch>
     fi
 }
 [ -d "$SRC/vendor/gapps" ] && apply "$SRC/vendor/gapps" "$REPO_ROOT/patches/vendor_gapps-drop-crdroid-duplicates.patch"
+apply "$SRC/build/make" "$REPO_ROOT/patches/build_make-prebuilt-partition-props.patch"

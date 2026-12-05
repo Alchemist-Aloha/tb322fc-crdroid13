@@ -1,0 +1,3 @@
+# /lenovocust: Lenovo customization partition, mounted by the vendor fstab.
+type lenovocust_file, file_type;
+allow init lenovocust_file:dir { create_dir_perms mounton };

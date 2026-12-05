@@ -25,10 +25,10 @@ docker run --rm -e WITH_GAPPS="$GAPPS" -v "$SRC:/src" -v "$CCACHE:/ccache" -w /s
     rm -f $w/tf/IMAGES/vbmeta.img
     add_img_to_target_files -a $w/tf
     (cd $w/tf && zip -qry ../target_files.zip .)
-    ota_from_target_files $w/target_files.zip $w/ota.zip
+    ota_from_target_files --extracted_input_target_files $w/tf $w/target_files.zip $w/ota.zip
     cp $w/tf/IMAGES/vbmeta.img $w/vbmeta.img'
 
-ver=$(sed -n "s/^ro.crdroid.display.version=//p" "$OUT_DEVICE/system/build.prop")
+ver=$(sed -n "s/^ro.crdroid.display.version=//p" "$OUT_DEVICE/product/etc/build.prop")
 name="crDroid-$ver-elden$([ "$GAPPS" = true ] && echo -gapps)"
 mkdir -p "$DIST/$name"
 cp "$OUT_DEVICE/elden-ota/ota.zip" "$DIST/$name/$name.zip"

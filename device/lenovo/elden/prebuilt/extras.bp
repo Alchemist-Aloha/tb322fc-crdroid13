@@ -1,0 +1,50 @@
+// System-side blobs carried over from crDroid 16 v12.12, extracted from the tablet by
+// scripts/extract-prebuilts.sh (not part of this repository). scripts/apply.sh installs
+// this file as device/lenovo/elden-prebuilt/Android.bp next to extras/.
+
+android_app_import {
+    name: "ZuiCamera",
+    apk: "extras/ZuiCamera.apk",
+    presigned: true,
+    preprocessed: true,
+    privileged: true,
+    dex_preopt: { enabled: false },
+}
+
+android_app_import {
+    name: "ZuiCameraAssistant",
+    apk: "extras/ZuiCameraAssistant.apk",
+    presigned: true,
+    preprocessed: true,
+    privileged: true,
+    dex_preopt: { enabled: false },
+}
+
+android_app_import {
+    name: "ZuiCameraQR",
+    apk: "extras/ZuiCameraQR.apk",
+    presigned: true,
+    preprocessed: true,
+    privileged: true,
+    dex_preopt: { enabled: false },
+}
+
+android_app_import {
+    name: "daxService",
+    apk: "extras/daxService.apk",
+    presigned: true,
+    preprocessed: true,
+    privileged: true,
+    system_ext_specific: true,
+    dex_preopt: { enabled: false },
+}
+
+cc_prebuilt_binary {
+    name: "folio-daemon",
+    srcs: ["extras/folio-daemon"],
+    system_ext_specific: true,
+    init_rc: ["extras/folio_daemon.rc"],
+    shared_libs: ["libandroid", "libcutils", "liblog"],
+    check_elf_files: false,
+    strip: { none: true },
+}

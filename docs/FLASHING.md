@@ -57,3 +57,7 @@ Reboot. The first boot takes longer (data upgrade, dexopt).
 - Devices not on crDroid 16 v12.12 (no other vendor tested).
 - Multi-boot setups that keep something else on the inactive slot: the OTA overwrites every A/B partition
   of that slot, including boot and the dynamic partitions (system, vendor, …) of that slot.
+
+## Release size
+
+The `-gapps` zip is about 2.2 GiB, over GitHub's 2 GiB limit for a release asset.

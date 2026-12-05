@@ -1,0 +1,14 @@
+diff --git a/tools/releasetools/common.py b/tools/releasetools/common.py
+index 816cf59..29e8ae1 100644
+--- a/tools/releasetools/common.py
++++ b/tools/releasetools/common.py
+@@ -1115,6 +1115,9 @@ class PartitionBuildProps(object):
+     """
+     data = ''
+     partition_map = PartitionMapFromTargetFiles(input_file)
++    if name not in partition_map:  # prebuilt partition image, no tree in the target files
++      logger.warning("No files for partition %s, assuming a prebuilt image", name)
++      return data
+     for prop_file in ['{}/etc/build.prop'.format(partition_map[name]),
+                       '{}/build.prop'.format(partition_map[name])]:
+       try:
