@@ -23,8 +23,9 @@ The earlier GSI/DSU version (boot crDroid 13 from crDroid 16 without flashing) i
 
 ## Status
 
-**Experimental.** The Android 17 framework on this vendor has been tested as a DSU GSI (see STATUS). The
-flashable device build is new and still being tested on hardware.
+**Experimental.** The Android 17 framework on this vendor has been tested as a DSU GSI. The flashable device
+build passes the offline checks (images, vbmeta, signatures; see [docs/STATUS.md](docs/STATUS.md)) and is
+being flashed on hardware for the first time. The tablet has no fingerprint sensor; face unlock is included.
 
 ## Build
 

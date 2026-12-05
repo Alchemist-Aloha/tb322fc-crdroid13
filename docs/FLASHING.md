@@ -33,11 +33,31 @@ Why this is dirty-flash compatible:
 3. **Remove the screen lock** (PIN/pattern/password) before flashing. With a credential set, the Android 17
    lock screen has to unwrap it through the vendor's weaver/keymint; that combination is not tested yet. If
    it failed you could not unlock your data.
-4. Back up `/data` (TWRP backup, or at least your files).
+4. Back up `/data`. App data is often larger than the free space on the tablet, so a TWRP backup to
+   internal storage may not fit. With root on crDroid 16 you can stream it to a PC instead:
+
+   ```sh
+   adb exec-out "su -c 'cd / && tar -cf - --exclude=data/gsi --exclude=data/dalvik-cache data'" > data-backup.tar
+   ```
+
+   (`data/gsi` only holds DSU images.) Restoring such an archive needs root or a recovery shell and a
+   `restorecon -R /data` afterwards; treat it as a last resort.
 
 ## Flash
 
-From TWRP: **Install** → the zip → swipe. Or `adb sideload <zip>` from TWRP / crDroid recovery.
+**crDroid recovery** (installed by crDroid 16 on its slot, nothing extra to flash):
+
+1. `adb reboot recovery`
+2. On the tablet: **Apply update → Apply from ADB**.
+3. `adb sideload <zip>`. If recovery reports a signature verification failure, confirm to continue (the zip
+   is signed with the AOSP test key).
+4. When it finishes: **Reboot system now**.
+
+**TWRP**: **Install** → the zip → swipe, or `adb sideload <zip>` in TWRP's ADB sideload mode. TWRP has to be
+*flashed* to a recovery partition on this tablet: the elden TWRP image is a boot header v4 recovery image
+without a kernel, so `fastboot boot twrp.img` fails (`Failed to load/authenticate boot image: Bad Buffer
+Size`). After such a failed `fastboot boot`, the bootloader can mark the current slot unbootable and stay in
+fastboot; `fastboot set_active <current slot>` clears it.
 
 The A/B OTA writes the **inactive** slot and makes it active. The slot you were on is untouched and stays
 as a fallback: `fastboot set_active <a|b>` returns to crDroid 16 (same data, which Android 17 may already
@@ -56,8 +76,11 @@ Reboot. The first boot takes longer (data upgrade, dexopt).
 
 - Devices not on crDroid 16 v12.12 (no other vendor tested).
 - Multi-boot setups that keep something else on the inactive slot: the OTA overwrites every A/B partition
-  of that slot, including boot and the dynamic partitions (system, vendor, …) of that slot.
+  of that slot, including boot and the dynamic partitions (system, vendor, …) of that slot. If your boot
+  partition carries a boot menu that wraps crDroid 16's kernel, flash that menu image to the new slot's boot
+  after the OTA: the kernel inside the zip is the same one, so the menu's Android entry boots crDroid 13.
 
 ## Release size
 
-The `-gapps` zip is about 2.2 GiB, over GitHub's 2 GiB limit for a release asset.
+The `-gapps` zip is about 2.2 GiB, over GitHub's 2 GiB limit for a release asset, so it cannot be attached to
+a GitHub release as one file.

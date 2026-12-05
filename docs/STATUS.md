@@ -1,5 +1,20 @@
 # Status
 
+## Device build (flashable OTA)
+
+`crDroid-v13.2-20261205-elden-gapps.zip` builds and passes the offline checks:
+
+- 14 A/B partitions incl. recovery; `pre-device` elden / elden_prc / TB322FC; newer timestamp than crDroid 16.
+- The nine vendor-side images are byte-identical to crDroid 16 v12.12's up to the AVB footer, and verify
+  against the new vbmeta, which has the same layout and key as crDroid 16's.
+- 288 of crDroid 16's system apps keep their signing certificate (data kept), 4 change (MindTheGapps
+  overlays, no data), 15 crDroid 16-only extras are gone.
+- Face unlock, ZUI camera, Dolby, keyboard folio daemon, Contacts/Dialer, panel display config included.
+
+**Not flashed and booted yet.** The section below is the earlier DSU test of the same Android 17 framework.
+
+## GSI as DSU (earlier test)
+
 Tested as DSU (GSI build, see the `dsu` branch) on a Lenovo Legion Y700 Gen 4 (TB322FC, 12 GB) running crDroid 16 v12.12 (vendor, odm,
 kernel 6.6), GSI build with overlays and MindTheGapps. Checked over adb unless noted.
 
@@ -21,7 +36,7 @@ kernel 6.6), GSI build with overlays and MindTheGapps. Checked over adb unless n
 | Storage | SD card mounted |
 | Lid / double-tap wake | Enabled via overlay (`config_lidControlsSleep`, DT2W) |
 | Play Store / Play services | Installed, setup wizard completes |
-| Fingerprint | Not supported (also absent on crDroid 16 for this device) |
+| Fingerprint | No sensor in the hardware (face unlock is the biometric) |
 | Lineage hardware features | `LineageHardwareService` absent |
 
 Not tested yet: sound output, camera capture, suspend and deep sleep, keyboard dock, DisplayPort out, lock
