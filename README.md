@@ -23,9 +23,10 @@ The earlier GSI/DSU version (boot crDroid 13 from crDroid 16 without flashing) i
 
 ## Status
 
-**Experimental.** The Android 17 framework on this vendor has been tested as a DSU GSI. The flashable device
-build passes the offline checks (images, vbmeta, signatures; see [docs/STATUS.md](docs/STATUS.md)) and is
-being flashed on hardware for the first time. The tablet has no fingerprint sensor; face unlock is included.
+**Experimental.** Flashed and booted over crDroid 16 v12.12 with data kept (see
+[docs/STATUS.md](docs/STATUS.md)). The release zip is split into parts for GitHub's 2 GiB limit; join them as
+described in [docs/FLASHING.md](docs/FLASHING.md#download). The tablet has no fingerprint sensor; face unlock
+is included.
 
 ## Build
 
@@ -37,7 +38,7 @@ Requirements: Linux x86-64, Docker, `repo`, `git-lfs`, adb, ~250 GB free disk (1
 ./scripts/sync.sh                 # shallow repo sync of crDroid 17.0 + MindTheGapps cinnamonbun
 ./scripts/extract-prebuilts.sh    # vendor-side images from a tablet running crDroid 16 v12.12 (adb + root)
 ./scripts/apply.sh                # device tree, overlays, prebuilts, GApps patch (idempotent)
-GAPPS=true ./scripts/build-device.sh   # or GAPPS=false → work/dist/<name>/<name>.zip + SHA256SUMS
+GAPPS=true ./scripts/build-device.sh   # or GAPPS=false → work/dist/<name>/<name>.zip, .zip.001/.002, SHA256SUMS
 ./scripts/check-signatures.sh pull     # dirty-flash check against the tablet's system apps
 ```
 

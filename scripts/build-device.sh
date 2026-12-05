@@ -32,4 +32,8 @@ ver=$(sed -n "s/^ro.crdroid.display.version=//p" "$OUT_DEVICE/product/etc/build.
 name="crDroid-$ver-elden$([ "$GAPPS" = true ] && echo -gapps)"
 mkdir -p "$DIST/$name"
 cp "$OUT_DEVICE/elden-ota/ota.zip" "$DIST/$name/$name.zip"
-cd "$DIST/$name" && sha256sum "$name.zip" > SHA256SUMS && ls -la
+cd "$DIST/$name"
+# GitHub release assets are limited to 2 GiB: also ship the zip as .001, .002, … (cat or 7-Zip to join).
+rm -f "$name.zip".0*
+split -b 1500M -d -a 3 --numeric-suffixes=1 "$name.zip" "$name.zip."
+sha256sum "$name.zip" "$name.zip".0* > SHA256SUMS && ls -la

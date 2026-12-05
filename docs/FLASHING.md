@@ -46,6 +46,18 @@ Why this is dirty-flash compatible:
    (`Required key not available`). Restoring such an archive needs root or a recovery shell and a
    `restorecon -R /data` afterwards; treat it as a last resort.
 
+## Download
+
+GitHub limits release files to 2 GiB, so the zip comes in parts (`.zip.001`, `.zip.002`). Join them and
+check the result against `SHA256SUMS`:
+
+```sh
+cat crDroid-*-elden-gapps.zip.0* > crDroid-v13.2-20261205-elden-gapps.zip    # Windows: copy /b part1+part2 out.zip
+sha256sum -c SHA256SUMS
+```
+
+7-Zip can also open the `.001` part directly and extract the joined zip.
+
 ## Flash
 
 **crDroid recovery** (installed by crDroid 16 on its slot, nothing extra to flash):
@@ -55,6 +67,22 @@ Why this is dirty-flash compatible:
 3. `adb sideload <zip>`. If recovery reports a signature verification failure, confirm to continue (the zip
    is signed with the AOSP test key).
 4. When it finishes: **Reboot system now**.
+
+**From the running crDroid 16 with root** (no recovery needed; what crDroid's Updater does). This is the
+path used on the test tablet, where a boot menu on `boot` keeps recovery from starting:
+
+```sh
+adb push crDroid-v13.2-20261205-elden-gapps.zip /data/local/tmp/update.zip
+adb shell su -c 'mv /data/local/tmp/update.zip /data/ota_package/ && chown system:cache /data/ota_package/update.zip && restorecon /data/ota_package/update.zip'
+unzip -p crDroid-v13.2-20261205-elden-gapps.zip payload_properties.txt > props.txt
+python3 -c 'import zipfile;i=zipfile.ZipFile("crDroid-v13.2-20261205-elden-gapps.zip").getinfo("payload.bin");print(i.header_offset+30+len(i.filename)+len(i.extra),i.file_size)'
+# → OFFSET SIZE
+adb shell su -c "update_engine_client --update --payload=file:///data/ota_package/update.zip --offset=OFFSET --size=SIZE --headers='$(cat props.txt)'"
+adb logcat -s update_engine | grep -E 'overall progress|finished'
+```
+
+It is done when `PostinstallRunnerAction` finishes with `ErrorCode::kSuccess` (about 6 minutes); then
+`adb reboot`. Delete `/data/ota_package/update.zip` afterwards.
 
 **TWRP**: **Install** → the zip → swipe, or `adb sideload <zip>` in TWRP's ADB sideload mode. TWRP has to be
 *flashed* to a recovery partition on this tablet: the elden TWRP image is a boot header v4 recovery image
@@ -83,7 +111,8 @@ Reboot. The first boot takes longer (data upgrade, dexopt).
   partition carries a boot menu that wraps crDroid 16's kernel, flash that menu image to the new slot's boot
   after the OTA: the kernel inside the zip is the same one, so the menu's Android entry boots crDroid 13.
 
-## Release size
+## Tested
 
-The `-gapps` zip is about 2.2 GiB, over GitHub's 2 GiB limit for a release asset, so it cannot be attached to
-a GitHub release as one file.
+Flashed on a TB322FC (12 GB) from crDroid 16 v12.12 + MindTheGapps + KernelSU, data kept: booted crDroid 13.2
+on the other slot, user apps, Play services, Wi-Fi and the 165 Hz modes came across. A kShimC boot menu was
+then flashed to the new slot's `boot` and the KernelSU-patched `init_boot` restored; root works.

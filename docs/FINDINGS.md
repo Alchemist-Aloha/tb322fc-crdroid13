@@ -169,6 +169,26 @@ APK certificates, `scripts/check-signatures.sh`):
 - Build fingerprint: the stock one repeats the build ID (110 characters, longer than `PROP_VALUE_MAX`); the
   91-character form without the repeat is used.
 
+### Installing with update_engine: no system postinstall
+
+The first two installs from the running crDroid 16 wrote and verified every partition, then failed with
+`kPostInstallMountError`. Lineage's `PostinstallRunnerAction` runs backuptool (addon.d) when the *source*
+system's ext4 superblock shows a non-zero mount count, i.e. it was ever remounted R/W (root tools do this). It
+then mounts the *target* system R/W. On Virtual A/B with compression the target is a dm-user snapshot;
+snapuserd rejects the superblock write (`Unexpected write request from dm-user`), its handler exits, and the
+following read-only mount fails too (`no user-space daemon for dm-user/system_a`).
+
+`RUN_POST_INSTALL=0` in the headers does not help: update_engine still test-mounts every partition that has a
+postinstall path. The fix is to ship no system postinstall (`AB_OTA_POSTINSTALL_CONFIG` removed in
+`device.mk`); the only loss is OTA dexopt (`otapreopt_script`), so apps are compiled on first boot. Installs
+from recovery never run backuptool.
+
+### Recovery behind a boot menu
+
+The elden recovery image (crDroid's and TWRP) is a header v4 image without a kernel; the bootloader uses the
+kernel from `boot`. If `boot` carries a boot menu, `adb reboot recovery` ends up in the menu, which boots
+Android. Install with update_engine instead (see FLASHING.md), or put the stock `boot` back first.
+
 Signature check against a crDroid 16 v12.12 + MindTheGapps install: 288 system apps keep their certificate,
 4 change (MindTheGapps overlays, no data), 15 disappear (crDroid 16 extras not in 17.0 such as AppLocker,
 QuickLook, extra fonts and clocks; the old Elden overlays, replaced by the Y700 ones).

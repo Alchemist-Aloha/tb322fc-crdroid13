@@ -31,15 +31,10 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := xxhdpi
 
-# A/B
-AB_OTA_POSTINSTALL_CONFIG += \
-    RUN_POSTINSTALL_system=true \
-    POSTINSTALL_PATH_system=system/bin/otapreopt_script \
-    FILESYSTEM_TYPE_system=ext4 \
-    POSTINSTALL_OPTIONAL_system=true
-
+# A/B. No system postinstall: with one, Lineage's update_engine mounts the new ext4 system R/W
+# (backuptool) when the running system was ever remounted, which the VABC snapshot rejects
+# (kPostInstallMountError). Cost: no OTA dexopt, apps are compiled on first boot.
 PRODUCT_PACKAGES += \
-    otapreopt_script \
     update_engine \
     update_engine_sideload \
     update_verifier

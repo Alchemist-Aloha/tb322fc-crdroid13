@@ -11,7 +11,11 @@
   overlays, no data), 15 crDroid 16-only extras are gone.
 - Face unlock, ZUI camera, Dolby, keyboard folio daemon, Contacts/Dialer, panel display config included.
 
-**Not flashed and booted yet.** The section below is the earlier DSU test of the same Android 17 framework.
+**Flashed and booted** (2026-12-05) over crDroid 16 v12.12 + MindTheGapps with data kept, installed with
+`update_engine` from the running system: the user unlocks, the 28 user apps and Play services are there, Wi-Fi
+is on, display modes up to 165 Hz, no crashes logged, snapshot merge runs. KernelSU (re-patched `init_boot`)
+and a kShimC boot menu on `boot` work. The DSU table below covers the rest of the hardware for the same
+Android 17 framework.
 
 ## GSI as DSU (earlier test)
 
