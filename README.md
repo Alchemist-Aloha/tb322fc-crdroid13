@@ -67,6 +67,9 @@ crDroid (crdroidandroid), LineageOS, AOSP, MindTheGapps. LenovoParts and the pen
 [lolipuru/android_device_lenovo_elden](https://github.com/lolipuru/android_device_lenovo_elden) (Apache-2.0).
 The overlay values and vendor-side images come from the crDroid 16 elden build.
 
+**Base ROM source.** crDroid 16 v12.12 for elden (`v12.12-20261007`, built 2026-10-07, Android 16 `BP4A.251205.006`, test-key signed) is not built by this repo. It is a prebuilt elden OTA zip obtained from Telegram; this repo neither ships nor rebuilds it and only reads its
+vendor-side images back from a tablet running it.
+
 ## License
 
 Scripts, device tree, patches and overlay sources: Apache-2.0 (see [LICENSE](LICENSE)). Google apps and the

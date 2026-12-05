@@ -25,7 +25,9 @@ Why this is dirty-flash compatible:
 
 ## Before flashing
 
-1. You are on **crDroid 16 v12.12** (Settings → About). Other versions: the vendor side would be replaced
+1. You are on **crDroid 16 v12.12** (`v12.12-20261007`; Settings → About). That build was distributed as a
+   prebuilt elden OTA zip obtained from Telegram; this repo does not ship or rebuild it. Other versions: the
+   vendor side would be replaced
    with v12.12's.
 2. Use the **-gapps** zip if you have GApps (MindTheGapps) installed. Flashing the vanilla zip over a GApps
    install leaves Play Store/Play services as broken user apps. Do not flash a separate GApps zip on top of
