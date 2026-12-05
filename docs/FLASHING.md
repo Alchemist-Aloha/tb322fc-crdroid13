@@ -30,7 +30,8 @@ Why this is dirty-flash compatible:
 2. Use the **-gapps** zip if you have GApps (MindTheGapps) installed. Flashing the vanilla zip over a GApps
    install leaves Play Store/Play services as broken user apps. Do not flash a separate GApps zip on top of
    the -gapps build.
-3. **Remove the screen lock** (PIN/pattern/password) before flashing. With a credential set, the Android 17
+3. **Remove the screen lock** (PIN/pattern/password) before flashing, after taking the backup. Check with
+   `adb shell dumpsys lock_settings`: `CredentialType` must be `NONE` (`Quality: 0` alone does not mean no lock). With a credential set, the Android 17
    lock screen has to unwrap it through the vendor's weaver/keymint; that combination is not tested yet. If
    it failed you could not unlock your data.
 4. Back up `/data`. App data is often larger than the free space on the tablet, so a TWRP backup to
@@ -40,7 +41,9 @@ Why this is dirty-flash compatible:
    adb exec-out "su -c 'cd / && tar -cf - --exclude=data/gsi --exclude=data/dalvik-cache data'" > data-backup.tar
    ```
 
-   (`data/gsi` only holds DSU images.) Restoring such an archive needs root or a recovery shell and a
+   (`data/gsi` only holds DSU images.) **Unlock the tablet first**: after a reboot, app data and internal
+   storage stay encrypted until the first unlock, and tar then only gets unreadable encrypted names
+   (`Required key not available`). Restoring such an archive needs root or a recovery shell and a
    `restorecon -R /data` afterwards; treat it as a last resort.
 
 ## Flash
