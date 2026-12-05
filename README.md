@@ -1,73 +1,71 @@
-# crDroid 13 GSI for the Lenovo Legion Y700 Gen 4 (TB322FC, "elden")
+# crDroid 13 for the Lenovo Legion Y700 Gen 4 (TB322FC, "elden")
 
-Scripts, patches and notes to build **crDroid 13 (v13.2, Android 17)** as an arm64 GSI that runs on the
-Lenovo Legion Y700 Gen 4 on top of an existing **crDroid 16** install (its vendor, odm and kernel), and to
-test it with **Dynamic System Updates (DSU)** without flashing anything.
+Scripts, device tree and notes to build **crDroid 13 (v13.2, Android 17)** for the Lenovo Legion Y700 Gen 4 as an
+**A/B OTA zip that flashes from TWRP or recovery over crDroid 16 (v12.12) without wiping data**, the same
+way crDroid's own elden builds are installed.
 
-The generic `lineage_gsi_arm64` target does not boot usable on this tablet by itself. This repo adds what
-the GSI loses compared with the device build:
+Only the Android framework is built: system, system_ext and product. The vendor side comes unchanged from
+crDroid 16 v12.12, which itself ships stock Lenovo ZUXOS 1.5.10.259 vendor images. That covers vendor, odm,
+vendor_dlkm, system_dlkm, vendor_boot, dtbo, the 6.6 kernel (boot), init_boot and recovery. The same
+AOSP test keys and product identity are used, so apps keep their data.
 
-| Change | Why |
+| Piece | Why |
 | --- | --- |
-| Dalvik heap profile (`phone-xhdpi-8192`) | The elden vendor only sets `heapgrowthlimit`; without `heapsize` ART caps system_server at 16 MB and it crash-loops behind the boot animation. |
-| Elden overlays (framework, Settings, SystemUI) | Recreated value for value from crDroid 16's `/product/overlay`. Without them: no navigation bar → no taskbar → **no back gesture**, refresh capped at **60 Hz**, no auto-brightness, no lid sleep / double-tap-to-wake. |
-| MindTheGapps (optional) | Built in. Prebuilt GApps zips cannot be flashed into a GSI/DSU image. Three files crDroid already ships are dropped from the GApps tree to avoid build conflicts. |
-| Debug adb (optional, never released) | adb from first boot with a pre-trusted key, to read logs while the boot animation is stuck. |
+| `device/lenovo/elden` | Small device tree: prebuilt vendor side, crDroid 16's partition and AVB layout, its device props, LenovoParts (stylus settings). |
+| Dalvik heap profile (`phone-xhdpi-8192`) | The vendor sets only `heapgrowthlimit`; without `heapsize` system_server is capped at 16 MB and crash-loops behind the boot animation. |
+| Elden overlays (framework, Settings, SystemUI) | Value for value from crDroid 16. Without them: no navigation bar → no taskbar → **no back gesture**, **60 Hz** cap, no auto-brightness, no lid sleep / double-tap-to-wake. |
+| MindTheGapps (optional, built in) | Flash the `-gapps` zip over a crDroid 16 + GApps install. Three files crDroid already ships are dropped from the GApps tree to avoid build conflicts. |
 
-Details and the reasoning behind each change: [docs/FINDINGS.md](docs/FINDINGS.md).
-What works on the tablet: [docs/STATUS.md](docs/STATUS.md).
-How to install as DSU: [docs/INSTALL.md](docs/INSTALL.md).
+How to flash and what to check first: **[docs/FLASHING.md](docs/FLASHING.md)**.
+Findings from bring-up: [docs/FINDINGS.md](docs/FINDINGS.md). What works: [docs/STATUS.md](docs/STATUS.md).
+The earlier GSI/DSU version (boot crDroid 13 from crDroid 16 without flashing) is on the
+[`dsu`](../../tree/dsu) branch.
 
 ## Status
 
-Boots and runs as DSU on crDroid 16 (v12.12) vendor: display at 165 Hz with VRR down to 30 Hz, touch and pen,
-Wi-Fi, Bluetooth, both cameras detected, sensors, audio devices, hardware codecs, Play Store / Play services.
-Fingerprint is not supported (crDroid 16 has no fingerprint support on this device either).
-See [docs/STATUS.md](docs/STATUS.md) for what is verified and what is not.
-
-**Experimental.** It has only been tested as DSU, not flashed to `system`.
+**Experimental.** The Android 17 framework on this vendor has been tested as a DSU GSI (see STATUS). The
+flashable device build is new and still being tested on hardware.
 
 ## Build
 
-Requirements: Linux x86-64, Docker, `repo`, `git-lfs`, ~250 GB free disk (135 GB shallow source, ~100 GB
+Requirements: Linux x86-64, Docker, `repo`, `git-lfs`, adb, ~250 GB free disk (135 GB shallow source, ~100 GB
 `out/`, up to 50 GB ccache), 32+ GB RAM recommended. The build runs in an Ubuntu 24.04 container
 ([docker/Dockerfile](docker/Dockerfile)); it assumes your host uid is 1000.
 
 ```sh
-./scripts/sync.sh                     # shallow repo sync of crDroid 17.0 + MindTheGapps cinnamonbun
-./scripts/apply.sh                    # copy overlays, apply patches (idempotent)
-GAPPS=true ./scripts/build.sh         # or GAPPS=false for vanilla
-./scripts/package.sh                  # work/dist/<name>/<name>.img.gz + vbmeta.img + SHA256SUMS
+./scripts/sync.sh                 # shallow repo sync of crDroid 17.0 + MindTheGapps cinnamonbun
+./scripts/extract-prebuilts.sh    # vendor-side images from a tablet running crDroid 16 v12.12 (adb + root)
+./scripts/apply.sh                # device tree, overlays, prebuilts, GApps patch (idempotent)
+GAPPS=true ./scripts/build-device.sh   # or GAPPS=false → work/dist/<name>/<name>.zip + SHA256SUMS
+./scripts/check-signatures.sh pull     # dirty-flash check against the tablet's system apps
 ```
 
-All paths default to `./work/` and can be overridden (`SRC`, `CCACHE`, `DIST`; see
-[scripts/common.sh](scripts/common.sh)). A first build takes ~1 h 45 min on 32 threads; rebuilds with
-ccache take ~5 min.
+`extract-prebuilts.sh` reads the active slot's partitions and checks every image against crDroid's own
+vbmeta. If the slot's boot carries a boot menu, or its init_boot is patched for KernelSU/Magisk, pass the
+stock images: `BOOT=<stock boot.img> INIT_BOOT=<stock init_boot.img>`. The vendor images are not part of
+this repository.
 
-Debug build for bring-up (adb at boot, no auth prompt, your key pre-trusted):
-
-```sh
-DEBUG_ADB_KEY=~/.android/adbkey.pub ./scripts/build.sh
-```
-
-Do not publish debug builds.
+All paths default to `./work/` and can be overridden (`SRC`, `CCACHE`, `DIST`, `PREBUILTS`; see
+[scripts/common.sh](scripts/common.sh)).
 
 ## Layout
 
 ```
+device/lenovo/elden/     device tree (prebuilt vendor side)
 docker/Dockerfile        build environment
-scripts/                 sync, apply, build, package, dsu-install
-patches/                 vendor/lineage product makefile, vendor/gapps duplicate removal
+scripts/                 sync, extract-prebuilts, apply, build-device, check-signatures
+patches/                 vendor/gapps duplicate removal
 overlays/y700-overlays/  runtime_resource_overlay sources (framework, Settings, SystemUI)
-docs/                    findings, status, install guide
+docs/                    flashing guide, findings, status
 ```
 
 ## Credits
 
-crDroid (crdroidandroid), LineageOS, AOSP, MindTheGapps. The overlay values come from the crDroid 16 elden
-device build's product overlays.
+crDroid (crdroidandroid), LineageOS, AOSP, MindTheGapps. LenovoParts and the pen sepolicy come from
+[lolipuru/android_device_lenovo_elden](https://github.com/lolipuru/android_device_lenovo_elden) (Apache-2.0).
+The overlay values and vendor-side images come from the crDroid 16 elden build.
 
 ## License
 
-Scripts, patches and overlay sources: Apache-2.0 (see [LICENSE](LICENSE)). Google apps are not part of
-this repository and are subject to Google's terms.
+Scripts, device tree, patches and overlay sources: Apache-2.0 (see [LICENSE](LICENSE)). Google apps and the
+vendor images are not part of this repository and are subject to their owners' terms.

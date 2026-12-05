@@ -1,6 +1,6 @@
 # Status
 
-Tested as DSU on a Lenovo Legion Y700 Gen 4 (TB322FC, 12 GB) running crDroid 16 v12.12 (vendor, odm,
+Tested as DSU (GSI build, see the `dsu` branch) on a Lenovo Legion Y700 Gen 4 (TB322FC, 12 GB) running crDroid 16 v12.12 (vendor, odm,
 kernel 6.6), GSI build with overlays and MindTheGapps. Checked over adb unless noted.
 
 | Area | Result |

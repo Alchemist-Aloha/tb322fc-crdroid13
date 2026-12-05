@@ -1,0 +1,59 @@
+# Flashing over crDroid 16 (TWRP or recovery)
+
+The device build (`lineage_elden`, `scripts/build-device.sh`) produces an A/B OTA zip in the same form as
+crDroid's own elden OTA. It is meant to be flashed **over crDroid 16 v12.12 without wiping data**.
+
+## What is in the zip
+
+| Partition | Source |
+| --- | --- |
+| system, system_ext, product, vbmeta_system | crDroid 13.2 (Android 17), built from source by this repo |
+| vendor, odm, vendor_dlkm, system_dlkm, vendor_boot, dtbo | crDroid 16 v12.12, unchanged (stock Lenovo ZUXOS 1.5.10.259) |
+| boot (kernel 6.6), init_boot | crDroid 16 v12.12, unchanged |
+| recovery | crDroid 16 v12.12 recovery, unchanged |
+| vbmeta | rebuilt, same layout and AOSP test key as crDroid 16 (verification disabled, flags 3) |
+
+So only the Android framework changes; kernel, firmware-facing vendor code and the recovery are byte-for-byte
+the ones you are already running. Partitions are re-hashed with the same key (AVB footers), not modified.
+
+Why this is dirty-flash compatible:
+
+- Same signing keys as crDroid 16 (AOSP test keys: platform, shared, media, networkstack, testkey), so every
+  system app keeps its data. Checked per package against a crDroid 16 install, see `scripts/check-signatures.sh`.
+- Same product identity (`elden`, Lenovo TB322FC, stock .259 fingerprint) and partition layout.
+- Android 16 → 17 is an upgrade; data is migrated on first boot as with any OTA.
+
+## Before flashing
+
+1. You are on **crDroid 16 v12.12** (Settings → About). Other versions: the vendor side would be replaced
+   with v12.12's.
+2. Use the **-gapps** zip if you have GApps (MindTheGapps) installed. Flashing the vanilla zip over a GApps
+   install leaves Play Store/Play services as broken user apps. Do not flash a separate GApps zip on top of
+   the -gapps build.
+3. **Remove the screen lock** (PIN/pattern/password) before flashing. With a credential set, the Android 17
+   lock screen has to unwrap it through the vendor's weaver/keymint; that combination is not tested yet. If
+   it failed you could not unlock your data.
+4. Back up `/data` (TWRP backup, or at least your files).
+
+## Flash
+
+From TWRP: **Install** → the zip → swipe. Or `adb sideload <zip>` from TWRP / crDroid recovery.
+
+The A/B OTA writes the **inactive** slot and makes it active. The slot you were on is untouched and stays
+as a fallback: `fastboot set_active <a|b>` returns to crDroid 16 (same data, which Android 17 may already
+have upgraded; going back is not guaranteed to work after the first boot of 13).
+
+Reboot. The first boot takes longer (data upgrade, dexopt).
+
+## After flashing
+
+- **Root**: `init_boot` is crDroid's stock one, so KernelSU/Magisk patches are gone. Re-patch init_boot of
+  the new slot as before.
+- **Recovery**: the zip installs crDroid 16's recovery to the new slot. Flash TWRP again if you want it.
+- The screen lock can be set again; report problems.
+
+## Not for
+
+- Devices not on crDroid 16 v12.12 (no other vendor tested).
+- Multi-boot setups that keep something else on the inactive slot: the OTA overwrites every A/B partition
+  of that slot, including boot and the dynamic partitions (system, vendor, …) of that slot.

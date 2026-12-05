@@ -1,0 +1,9 @@
+# Device properties carried over from crDroid 16 (v12.12) for elden
+af.fast_track_multiplier=1
+audio.deep_buffer.media=true
+audio.offload.min.duration.secs=30
+audio.offload.video=true
+debug.graphics.game_default_frame_rate.disabled=true
+persist.settings.large_screen_opt.enabled=true
+ro.af.client_heap_size_kbyte=7168
+ro.surface_flinger.supports_background_blur=1

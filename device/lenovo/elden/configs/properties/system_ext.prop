@@ -1,0 +1,3 @@
+# Device properties carried over from crDroid 16 (v12.12) for elden
+persist.vendor.dpm.vndr.feature=11
+ro.face.sense_service=true
