@@ -19,6 +19,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/window_extensions.mk)
 
 # Kernel of the prebuilt boot.img (unpacked by scripts/apply.sh), for the target files.
 PRODUCT_COPY_FILES += device/lenovo/elden-prebuilt/kernel:kernel
+PRODUCT_COPY_FILES += device/lenovo/elden/init/init.elden-fixes.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.elden-fixes.rc
 
 # vendor_boot is prebuilt; without this, header v4 makes the build expect it from source.
 PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false

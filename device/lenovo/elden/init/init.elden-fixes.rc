@@ -1,0 +1,7 @@
+# QTI qesdk daemons: qesdk-mgr retries a missing IQesdSys AIDL service every second, qesdk-secmanager
+# dies with SIGSYS under its vendor seccomp policy on Android 17. Nothing on this build uses them.
+on property:init.svc.vendor.qesdk-mgr=running
+    stop vendor.qesdk-mgr
+
+on property:init.svc.vendor.qesdk-securitymgr=running
+    stop vendor.qesdk-securitymgr

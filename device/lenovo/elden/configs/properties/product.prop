@@ -7,3 +7,11 @@ debug.graphics.game_default_frame_rate.disabled=true
 persist.settings.large_screen_opt.enabled=true
 ro.af.client_heap_size_kbyte=7168
 ro.surface_flinger.supports_background_blur=1
+
+# The prebuilt vendor side carries the 110-char stock fingerprint (build ID repeated), longer than
+# PROP_VALUE_MAX: legacy __system_property_get() callers fail on it. product props load last and win.
+ro.bootimage.build.fingerprint=Lenovo/TB322FC_PRC/TB322FC:16/BQ2A.250610.001/ZUXOS_1.5.10.259_260611_PRC:user/release-keys
+ro.odm.build.fingerprint=Lenovo/TB322FC_PRC/TB322FC:16/BQ2A.250610.001/ZUXOS_1.5.10.259_260611_PRC:user/release-keys
+ro.system_dlkm.build.fingerprint=Lenovo/TB322FC_PRC/TB322FC:16/BQ2A.250610.001/ZUXOS_1.5.10.259_260611_PRC:user/release-keys
+ro.vendor.build.fingerprint=Lenovo/TB322FC_PRC/TB322FC:16/BQ2A.250610.001/ZUXOS_1.5.10.259_260611_PRC:user/release-keys
+ro.vendor_dlkm.build.fingerprint=Lenovo/TB322FC_PRC/TB322FC:16/BQ2A.250610.001/ZUXOS_1.5.10.259_260611_PRC:user/release-keys

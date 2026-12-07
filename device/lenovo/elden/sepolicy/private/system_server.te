@@ -1,0 +1,2 @@
+# CachedAppOptimizer compacts app zygote children, whose memory includes app_zygote_tmpfs
+allow system_server app_zygote_tmpfs:file write;
